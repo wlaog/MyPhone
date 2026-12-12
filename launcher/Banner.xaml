@@ -1,0 +1,105 @@
+<UserControl x:Class="MyPhone.Banner" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <UserControl.Resources>
+  <LinearGradientBrush x:Key="Sky" StartPoint="0,0" EndPoint="1,.4">
+   <GradientStop Color="#EDF5FF"/><GradientStop Color="#E2EAFF" Offset=".54"/><GradientStop Color="#B3C9FF" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Mist" StartPoint=".4,0" EndPoint=".5,1">
+   <GradientStop Color="#C5D7FF"/><GradientStop Color="#859DEF" Offset="1"/>
+  </LinearGradientBrush>
+  <DrawingBrush x:Key="Glass" Viewbox="0,0,180,386" ViewboxUnits="Absolute">
+   <DrawingBrush.Drawing>
+    <DrawingGroup>
+     <GeometryDrawing Geometry="M0,0 H180 V386 H0Z">
+      <GeometryDrawing.Brush>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="1,.4">
+        <GradientStop Color="#1924A3"/><GradientStop Offset=".45" Color="#3856FF"/>
+        <GradientStop Offset=".72" Color="#2517B8"/><GradientStop Offset="1" Color="#8D6EFA"/>
+       </LinearGradientBrush>
+      </GeometryDrawing.Brush>
+     </GeometryDrawing>
+     <GeometryDrawing Geometry="M0 0 H180 C162 97 98 152 0 160 Z">
+      <GeometryDrawing.Brush>
+       <LinearGradientBrush StartPoint=".15,.05" EndPoint=".58,.74">
+        <GradientStop Color="#2734D1"/><GradientStop Color="#3773F8" Offset=".59"/>
+        <GradientStop Color="#82D2FF" Offset=".95"/><GradientStop Color="#EDF7FF" Offset=".99"/><GradientStop Color="#BCDEFF" Offset="1"/>
+       </LinearGradientBrush>
+      </GeometryDrawing.Brush>
+     </GeometryDrawing>
+     <GeometryDrawing Geometry="M4 386 Q36 173 180 142 V386 Z">
+      <GeometryDrawing.Brush>
+       <RadialGradientBrush Center="1,1" GradientOrigin="1,1" RadiusX="1.02" RadiusY="1">
+        <GradientStop Color="#0B1369"/><GradientStop Color="#2439D4" Offset=".7"/>
+        <GradientStop Color="#778AFF" Offset=".92"/><GradientStop Color="#E7F0FF" Offset=".99"/>
+       </RadialGradientBrush>
+      </GeometryDrawing.Brush>
+     </GeometryDrawing>
+     <GeometryDrawing Geometry="M0 164 Q102 215 117 386 H0 Z">
+      <GeometryDrawing.Brush>
+       <LinearGradientBrush StartPoint="0,.68" EndPoint=".97,0">
+        <GradientStop Color="#080E54"/><GradientStop Offset=".42" Color="#2E48EB"/>
+        <GradientStop Offset=".62" Color="#80D5FF"/><GradientStop Offset=".66" Color="#F0FDFF"/>
+       </LinearGradientBrush>
+      </GeometryDrawing.Brush>
+     </GeometryDrawing>
+    </DrawingGroup>
+   </DrawingBrush.Drawing>
+  </DrawingBrush>
+ </UserControl.Resources>
+ <Grid ClipToBounds="True">
+  <Border CornerRadius="21" Background="{StaticResource Sky}" x:Name="Surface"/>
+  <Grid x:Name="Artwork" IsHitTestVisible="False">
+   <Viewbox Stretch="Fill">
+    <Canvas Width="800" Height="278">
+     <Path Fill="#3CFFFFFF" Data="M0 168 Q460 226 800 24 V278 H0Z"/>
+     <Path Fill="{StaticResource Mist}" Stroke="#90FFFFFF" StrokeThickness="1.6" Data="M290 280 Q472 103 802 112 V280Z"/>
+     <Path Fill="#677FE4" Opacity=".54" Stroke="#DDEBFF" StrokeThickness="2" Data="M419 280 Q565 145 802 150 V280Z"/>
+    </Canvas>
+   </Viewbox>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="57*"/><ColumnDefinition Width="43*"/></Grid.ColumnDefinitions>
+    <Viewbox Grid.Column="1" Stretch="Uniform" VerticalAlignment="Bottom">
+     <Canvas Width="320" Height="278">
+      <Grid Canvas.Left="105" Canvas.Top="30" Width="194" Height="400">
+       <Grid.RenderTransform><RotateTransform Angle="17"/></Grid.RenderTransform>
+       <Border CornerRadius="34" Margin="4,1,-5,-1" BorderThickness="1" BorderBrush="#526783">
+        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+         <GradientStop Color="#445975"/><GradientStop Offset=".1" Color="#D9E6FF"/><GradientStop Offset=".25" Color="#6C7D98"/><GradientStop Offset=".5" Color="#E9F4FF"/>
+        </LinearGradientBrush></Border.Background>
+        <Border.Effect><DropShadowEffect BlurRadius="26" Color="#334584" ShadowDepth="11" Opacity=".38"/></Border.Effect>
+       </Border>
+       <Rectangle HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,82,-6,0" Width="3" Height="43" Fill="#4F6382" RadiusX="1.5" RadiusY="1.5"/>
+       <Border CornerRadius="34" Background="#0C1320" BorderThickness="2" BorderBrush="#E4F0FF" Padding="5">
+        <Border CornerRadius="27" Background="{StaticResource Glass}">
+         <StackPanel>
+          <Border Width="28" Height="11" CornerRadius="6" HorizontalAlignment="Left" Background="#090F1C" Margin="14,10,0,0">
+           <Ellipse Fill="#203358" Width="5" Height="5" HorizontalAlignment="Left" Margin="4,0,0,0"/>
+          </Border>
+          <TextBlock x:Name="Clock" TextAlignment="Center" FontSize="46" FontWeight="Light" Foreground="White" Margin="0,10,0,0"/>
+          <TextBlock x:Name="Today" TextAlignment="Center" FontSize="12" Foreground="White"/>
+         </StackPanel>
+        </Border>
+       </Border>
+      </Grid>
+     </Canvas>
+    </Viewbox>
+   </Grid>
+  </Grid>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="60*"/><ColumnDefinition Width="40*"/></Grid.ColumnDefinitions>
+   <StackPanel Margin="36,0,0,0" VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal">
+     <Ellipse x:Name="Dot" Height="8" Width="8" Margin="0,1,9,0"/>
+     <TextBlock x:Name="State" FontSize="14" FontWeight="SemiBold"/>
+    </StackPanel>
+    <TextBlock x:Name="Model" Foreground="#18223B" FontWeight="Bold" FontSize="44" Margin="0,8,0,5" TextTrimming="CharacterEllipsis"/>
+    <TextBlock x:Name="Detail" Foreground="#536380" TextTrimming="CharacterEllipsis"/>
+    <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+     <Button x:Name="Play" Padding="22,0" Height="46" Foreground="White" BorderThickness="0" Background="#355EEA">
+      <StackPanel Orientation="Horizontal"><Path Data="M0 0 L0 13 L11 6.5 Z" Fill="White" Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,1,10,0"/><TextBlock Text="开始投屏" FontSize="15" FontWeight="SemiBold"/></StackPanel>
+     </Button>
+     <ComboBox x:Name="Preset" Margin="12,0,0,0" Width="126" Background="#F9FBFF" ToolTip="选择投屏模式"/>
+    </StackPanel>
+   </StackPanel>
+  </Grid>
+ </Grid>
+</UserControl>

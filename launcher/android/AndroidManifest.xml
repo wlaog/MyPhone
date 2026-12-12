@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.myphone.desk" android:versionCode="2" android:versionName="2.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <application android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:label="MyPhone 桌面" android:allowBackup="false" android:usesCleartextTraffic="false">
+    <activity android:name=".Desk" android:screenOrientation="sensorLandscape" android:launchMode="singleTask" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
