@@ -5,6 +5,56 @@
  <Window.Resources>
   <SolidColorBrush x:Key="Blue" Color="#355EEA"/>
   <SolidColorBrush x:Key="Line" Color="#E2E7F2"/>
+  <Style x:Key="SoundSlider" TargetType="Slider">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/>
+   <Setter Property="IsSnapToTickEnabled" Value="True"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Slider">
+      <Grid Background="Transparent" MinHeight="22" MinWidth="22">
+       <Border x:Name="Rail" Height="5" CornerRadius="3" Background="#E4EAF6"/>
+       <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}">
+        <Track.DecreaseRepeatButton>
+         <RepeatButton Focusable="False" Command="Slider.DecreaseLarge">
+          <RepeatButton.Template>
+           <ControlTemplate TargetType="RepeatButton">
+            <Border x:Name="Fill" Height="5" CornerRadius="3" Margin="0,0,-7,0" Background="#5074EB"/>
+            <ControlTemplate.Triggers>
+             <DataTrigger Binding="{Binding Orientation,RelativeSource={RelativeSource AncestorType=Slider}}" Value="Vertical">
+              <Setter TargetName="Fill" Property="Width" Value="5"/>
+              <Setter TargetName="Fill" Property="Height" Value="Auto"/>
+              <Setter TargetName="Fill" Property="Margin" Value="0,-7,0,0"/>
+             </DataTrigger>
+            </ControlTemplate.Triggers>
+           </ControlTemplate>
+          </RepeatButton.Template>
+         </RepeatButton>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb>
+         <Thumb>
+          <Thumb.Template><ControlTemplate TargetType="Thumb">
+           <Ellipse Width="15" Height="15" Fill="White" Stroke="#355EEA" StrokeThickness="3"/>
+          </ControlTemplate></Thumb.Template>
+         </Thumb>
+        </Track.Thumb>
+        <Track.IncreaseRepeatButton>
+         <RepeatButton Focusable="False" Command="Slider.IncreaseLarge">
+          <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+         </RepeatButton>
+        </Track.IncreaseRepeatButton>
+       </Track>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="Orientation" Value="Vertical">
+        <Setter TargetName="Rail" Property="Width" Value="5"/>
+        <Setter TargetName="Rail" Property="Height" Value="Auto"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style TargetType="Button">
    <Setter Property="HorizontalContentAlignment" Value="Center"/>
    <Setter Property="FontSize" Value="14"/>

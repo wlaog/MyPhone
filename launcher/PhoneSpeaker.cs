@@ -15,6 +15,17 @@ namespace MyPhone
         readonly int buffer;
         readonly string remote="/data/local/tmp/myphone-speaker-"+Guid.NewGuid().ToString("N")+".jar";
         public volatile int Gain=75,Peak,Underruns,BufferFrames;
+        public volatile int InputPeak;
+        public volatile float LimitDb;
+        public readonly SpectrumBuffer Spectrum=new SpectrumBuffer();
+        readonly SoundDsp dsp=new SoundDsp();
+        volatile SoundProfile pending;
+        public void SetEffects(SoundSettings value)
+        {
+            var next=value.Current.Copy();
+            next.Bypass=!value.Enabled;
+            pending=next;
+        }
         public volatile string Status="正在连接手机";
         public volatile bool Stopping;
         public long Sent,Played,Dropped;
@@ -78,6 +89,7 @@ namespace MyPhone
                     int chime=0;
                     long due=clock.ElapsedMilliseconds;
                     bool idle=true;
+                    SoundProfile applied=null;
                     Status="已连接";
                     while(!Stopping&&!adb.HasExited){
                         long now=clock.ElapsedMilliseconds;
@@ -95,7 +107,15 @@ namespace MyPhone
                         if(Sent-Interlocked.Read(ref acknowledged)>BufferFrames+Loopback.Rate/20){
                             Dropped+=bytes/4;continue;
                         }
-                        int peak=Scale(pcm,bytes,Gain,ref chime);
+                        var next=pending;
+                        if(next!=applied){
+                            dsp.Configure(next,!next.Bypass,applied==null);
+                            applied=next;
+                        }
+                        int peak=dsp.Process(pcm,bytes,Gain,ref chime);
+                        InputPeak=Math.Max(dsp.InputPeak,InputPeak*9/10);
+                        LimitDb=Math.Max(dsp.ReductionDb,LimitDb*.96f);
+                        Spectrum.Push(pcm,bytes);
                         Peak=Math.Max(peak,Peak*9/10);
                         WritePacket(pipe,pcm,bytes,encoded);
                         Sent+=bytes/4;
@@ -120,23 +140,6 @@ namespace MyPhone
             pipe.Flush();
         }
         public static int Scale(byte[] data,int length,int gain,ref int toneFrames)
-        {
-            int peak=0;
-            for(int i=0;i<length;i+=4){
-                int beep=0;
-                if(toneFrames>0){
-                    int t=Loopback.Rate/2-toneFrames--;
-                    double wave=Math.Sin(2*Math.PI*(t<12000?523.25:659.25)*t/Loopback.Rate);
-                    beep=(int)(wave*3600*Math.Min(1,Math.Min(t%12000,12000-t%12000)/480.0));
-                }
-                for(int j=i;j<i+4;j+=2){
-                    int raw=(short)(data[j]|data[j+1]<<8);
-                    int v=Math.Max(-32768,Math.Min(32767,(raw+beep)*gain/100));
-                    data[j]=(byte)v;data[j+1]=(byte)(v>>8);
-                    peak=Math.Max(peak,Math.Abs(v));
-                }
-            }
-            return peak;
-        }
+            => new SoundDsp().Process(data,length,gain,ref toneFrames);
     }
 }

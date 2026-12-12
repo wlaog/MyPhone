@@ -62,6 +62,7 @@ namespace MyPhone
                 try { using (var f = File.OpenRead(Config)) settings = (Settings)serializer.Deserialize(f); }
                 catch (InvalidOperationException) { Notify("配置文件损坏，已加载默认设置。", true); }
             }
+            settings.Sound.Normalize();
             save.Tick += (s,e) => Save();
             poll.Tick += async (s,e) => {
                 if (page == Overview) banner.UpdateTime();

@@ -120,3 +120,94 @@ foreach($size in 1920,1924,1928,65536){
     Assert-LauncherTest ($writer.ToString() -ceq $expected) "Speaker packet $size bytes without raw control characters"
     $writer.Dispose()
 }
+
+Add-Type -TypeDefinition @'
+using System;
+public static class SpeakerChecks {
+    public static byte[] Sine(int hz,int amplitude,int frames,bool anti=false) {
+        byte[] raw=new byte[frames*4];
+        for(int i=0;i<frames;i++){
+            int a=(int)(amplitude*Math.Sin(2*Math.PI*i*hz/48000));
+            int b=anti?-a:a;
+            raw[i*4]=(byte)a;raw[i*4+1]=(byte)(a>>8);
+            raw[i*4+2]=(byte)b;raw[i*4+3]=(byte)(b>>8);
+        }
+        return raw;
+    }
+    public static double Amplitude(byte[] raw,int measureHz) {
+        double re=0,im=0;
+        const int frames=4800;
+        for(int i=0;i<frames;i++){
+            int j=raw.Length-frames*4+4*i;
+            int v=(short)(raw[j]|raw[j+1]<<8);
+            double phase=2*Math.PI*i*measureHz/48000;
+            re+=v*Math.Cos(phase);im+=v*Math.Sin(phase);
+        }
+        return 2*Math.Sqrt(re*re+im*im)/frames;
+    }
+}
+'@
+$processPcm=[MyPhone.SoundDsp].GetMethod('Process')
+function Measure-SoundEffect($Profile,$Hz,$Amplitude,$MeasureHz,$Anti) {
+    $processor=[MyPhone.SoundDsp]::new()
+    $processor.Configure($Profile,$true,$true)
+    $samples=[SpeakerChecks]::Sine($Hz,$Amplitude,96000,$Anti)
+    $block=[byte[]]::new(1920)
+    for($i=0;$i -lt $samples.Length;$i+=$block.Length){
+        [Buffer]::BlockCopy($samples,$i,$block,0,$block.Length)
+        [void]$processPcm.Invoke($processor,@($block,$block.Length,100,0))
+        [Buffer]::BlockCopy($block,0,$samples,$i,$block.Length)
+    }
+    return [SpeakerChecks]::Amplitude($samples,$MeasureHz)
+}
+$dsp=[MyPhone.SoundDsp]::new()
+$effect=[MyPhone.SoundProfile]::new()
+$effect.Eq[5]=6
+$raw=[SpeakerChecks]::Sine(1000,25000,4800,$true)
+$original=[Convert]::ToBase64String($raw)
+$dsp.Configure($effect,$false,$true)
+[void]$processPcm.Invoke($dsp,@($raw,$raw.Length,100,0))
+Assert-LauncherTest ([Convert]::ToBase64String($raw) -ceq $original) 'Bit-exact stereo bypass'
+$eq=(Measure-SoundEffect $effect 1000 5000 1000 $false)
+Assert-LauncherTest ($eq -gt 9700 -and $eq -lt 10200) '1 kHz EQ +6 dB'
+$effect.Eq[5]=0
+$effect.Voice=100
+Assert-LauncherTest ((Measure-SoundEffect $effect 2400 5000 2400 $false) -gt 9700 -and (Measure-SoundEffect $effect 2400 5000 2400 $true) -lt 5100) 'Dialogue boosts center only'
+$effect.Voice=0
+$effect.Bass=100
+Assert-LauncherTest ((Measure-SoundEffect $effect 100 12000 200 $false) -gt 1000) 'Virtual bass second harmonic'
+$effect.Bass=0
+$effect.Compression=100
+Assert-LauncherTest ((Measure-SoundEffect $effect 1000 23000 1000 $false) -lt 13000) 'Dynamic range compression'
+$effect.Compression=0
+$effect.Level=100
+Assert-LauncherTest ((Measure-SoundEffect $effect 1000 1200 1000 $false) -gt 1800 -and (Measure-SoundEffect $effect 1000 22000 1000 $false) -lt 14000) 'Automatic level gain and attenuation'
+$effect.Ceiling=-6
+$effect.Eq[5]=12
+$dsp.Configure($effect,$true,$true)
+$peak=$processPcm.Invoke($dsp,@($raw,$raw.Length,100,0))
+Assert-LauncherTest ($peak -le 16424 -and $peak -gt 15500 -and $dsp.ReductionDb -gt 1) 'Linked -6 dBFS peak limit'
+$peak=$processPcm.Invoke($dsp,@($raw,$raw.Length,0,0))
+Assert-LauncherTest ($peak -eq 0) 'DSP mute including filter tails'
+$dsp.Configure($effect,$false,$false)
+$raw=[SpeakerChecks]::Sine(1000,6000,4800,$false)
+$copy=$raw.Clone()
+[void]$processPcm.Invoke($dsp,@($copy,$copy.Length,100,0))
+Assert-LauncherTest ([Convert]::ToBase64String($raw,2400,16800) -ceq [Convert]::ToBase64String($copy,2400,16800)) 'Live bypass after crossfade'
+$analysis=[MyPhone.SoundDsp].Assembly.GetType('MyPhone.SoundSpectrum')
+$spectrum=[Activator]::CreateInstance($analysis)
+$ring=[MyPhone.SpectrumBuffer]::new()
+$raw=[SpeakerChecks]::Sine(375,16384,4096,$true)
+$ring.GetType().GetMethod('Push',[Reflection.BindingFlags]'Instance,NonPublic').Invoke($ring,@($raw,$raw.Length))
+$spectrum.Update($ring)
+$power=$analysis.GetField('power',[Reflection.BindingFlags]'Instance,NonPublic').GetValue($spectrum)
+Assert-LauncherTest ([Math]::Abs($power[32]-.25) -lt .001) '4096-point FFT preserves opposite-phase stereo'
+$profiles.Sound.Custom=$effect
+$profiles.Sound.Enabled=$true
+$profiles.Sound.Preset=6
+$stream=[IO.MemoryStream]::new()
+$serializer.Serialize($stream,$profiles)
+$stream.Position=0
+$restored=$serializer.Deserialize($stream)
+$stream.Dispose()
+Assert-LauncherTest ($restored.Sound.Enabled -and $restored.Sound.Current.Eq[5] -eq 12 -and $restored.Sound.Current.Ceiling -eq -6) 'Custom sound settings round trip'

@@ -19,6 +19,16 @@ MyPhone 是一个 Windows x64 手机工作站，使用 WPF 管理 [scrcpy 5.0.1]
 
 科研看板、IMU 和 Windows 副屏共用 `MyPhone-Desk.apk`，需要 Android 8 或更高版本。首次使用时在对应页面点「安装 / 更新手机端」，在手机上确认安装。更多操作、快捷键和 Python 示例见[使用说明](launcher/portable/使用说明.txt)。
 
+## 手机音箱与音效
+
+启动音箱前调低手机媒体音量，选择电脑上正在播放声音的设备。默认使用原声直通。打开「音效中心」的开关即可试听手机外放预设，再关掉可对比原声，播放不中断。
+
+- **音效调节**提供手机外放、电影对白、流行音乐、网课会议、深夜模式和游戏六组预设。可调整人声清晰度、虚拟低音、动态压缩、自动响度和采样峰值上限。
+- **10 段均衡器**支持各段独立调节 ±12 dB。手动修改会把当前参数保存到一个「自定义」槽位，切换预设后可随时选回。
+- **实时频谱**显示发送前的双声道合并功率谱，使用 4096 点 Hann 窗。输入、输出和限幅读数在三个页签下均可见。
+
+音频在电脑端以 48 kHz 浮点处理，再转回双声道 PCM16。滤波与 FFT 使用 [NWaves 0.9.6](https://github.com/ar1st0crat/NWaves)，便携包需保留 `NWaves.dll` 和 [MIT 许可](launcher/portable/NWaves-LICENSE.txt)。
+
 ## 从源码构建
 
 在 Windows x64 上准备 .NET SDK（已用 9.0 构建）和 .NET Framework 4.7.2 目标包。以下命令使用 Windows PowerShell 5.1，在仓库根目录执行。
@@ -42,7 +52,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath .
 dotnet build .\launcher\MyPhone.csproj -c Release
 ```
 
-默认将启动器、`hub.py`、便携脚本和说明复制到上述运行目录。更新前请退出正在运行的 MyPhone。只编译时加 `-p:SkipDeploy=true`。
+首次构建会从 NuGet 还原 NWaves。默认将启动器、音效库及许可、`hub.py`、便携脚本和说明复制到上述运行目录。更新前请退出正在运行的 MyPhone。只编译时加 `-p:SkipDeploy=true`。
 
 ### 3. 构建手机组件
 

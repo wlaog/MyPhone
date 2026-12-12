@@ -98,6 +98,7 @@ namespace MyPhone
 
     public class Settings
     {
+        public SoundSettings Sound = new SoundSettings();
         public Profile[] Presets = Enumerable.Range(0, 4).Select(Profile.Preset).ToArray();
         public int Selected;
         public string Folder = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
